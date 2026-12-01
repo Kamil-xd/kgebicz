@@ -1,0 +1,158 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/txtTytul"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sortowanie liczb"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:padding="15dp" />
+
+    <TextView
+        android:id="@+id/txtOpis"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Podaj 10 liczb całkowitych"
+        android:textSize="18sp" />
+
+    <EditText
+        android:id="@+id/editLiczby"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Np. 5, 2, 8, 1, 4, 9, 3, 7, 6, 0"
+        android:inputType="textMultiLine"
+        android:minLines="3" />
+
+    <Button
+        android:id="@+id/btnSortuj"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sortuj" />
+
+    <Button
+        android:id="@+id/btnWyczysc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Wyczyść" />
+
+    <TextView
+        android:id="@+id/txtWynik"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Wynik:"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:padding="15dp" />
+
+    <TextView
+        android:id="@+id/txtBlad"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="#FF0000"
+        android:textSize="16sp" />
+
+</LinearLayout>
+
+
+
+
+
+package com.example.sortowanieliczb;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText editLiczby;
+    Button btnSortuj, btnWyczysc;
+    TextView txtWynik, txtBlad;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        editLiczby = findViewById(R.id.editLiczby);
+        btnSortuj = findViewById(R.id.btnSortuj);
+        btnWyczysc = findViewById(R.id.btnWyczysc);
+        txtWynik = findViewById(R.id.txtWynik);
+        txtBlad = findViewById(R.id.txtBlad);
+
+        btnSortuj.setOnClickListener(v -> {
+
+            String tekst = editLiczby.getText().toString().trim();
+
+            if (tekst.isEmpty()) {
+                txtBlad.setText("Pole nie może być puste!");
+                txtWynik.setText("Wynik:");
+                return;
+            }
+
+            String[] liczby = tekst.split("[,\\s]+");
+
+            if (liczby.length != 10) {
+                txtBlad.setText("Podaj dokładnie 10 liczb!");
+                txtWynik.setText("Wynik:");
+                return;
+            }
+
+            int[] tablica = new int[10];
+
+            try {
+                for (int i = 0; i < 10; i++) {
+                    tablica[i] = Integer.parseInt(liczby[i]);
+                }
+            } catch (NumberFormatException e) {
+                txtBlad.setText("Wpisz poprawne liczby całkowite!");
+                txtWynik.setText("Wynik:");
+                return;
+            }
+
+            // Sortowanie babelkowe malejaco
+            for (int i = 0; i < 9; i++) {
+                for (int j = 0; j < 9 - i; j++) {
+
+                    if (tablica[j] < tablica[j + 1]) {
+
+                        int pomoc = tablica[j];
+                        tablica[j] = tablica[j + 1];
+                        tablica[j + 1] = pomoc;
+
+                    }
+                }
+            }
+
+            String wynik = "Wynik: ";
+
+            for (int i = 0; i < 10; i++) {
+                wynik += tablica[i] + " ";
+            }
+
+            txtWynik.setText(wynik);
+            txtBlad.setText("");
+
+        });
+
+        btnWyczysc.setOnClickListener(v -> {
+
+            editLiczby.setText("");
+            txtWynik.setText("Wynik:");
+            txtBlad.setText("");
+
+        });
+    }
+}
+
